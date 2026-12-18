@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5 «Д» — Новости сайта</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand" onclick="goToPage('index.html')" style="cursor:pointer;">
+      <div class="brand-badge">5Д</div>
+      <div class="brand-title">
+        <h1>Новости сайта</h1>
+        <p>Обновления и патч-ноуты</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">☀️</button>
+      <button class="icon-btn" id="adminBtn" onclick="openAdminModal()">Вход</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="adminUpdateForm" class="card admin-panel">
+      <h3 style="margin-bottom: 10px;">Выпустить обновление (Админ)</h3>
+      <input id="updVersion" class="input" type="text" placeholder="Версия (например: v1.2 — Фикс опросов)" />
+      <textarea id="updBody" rows="4" placeholder="Что нового сделали или пофиксили..."></textarea>
+      <button class="btn-primary" onclick="publishSiteUpdate()">Опубликовать обновление</button>
+    </div>
+
+    <div id="updatesList"></div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item" onclick="goToPage('index.html')"><span class="ico">🏠</span>Главная</button>
+    <button class="nav-item" onclick="goToPage('posts.html')"><span class="ico">📰</span>Посты</button>
+    <button class="nav-item" onclick="goToPage('polls.html')"><span class="ico">📊</span>Опросы</button>
+    <button class="nav-item" onclick="goToPage('about.html')"><span class="ico">ℹ️</span>О сайте</button>
+  </nav>
+
+  <div id="sharedModals"></div>
+  <script src="cool.js"></script>
+  <script>
+    if (isAdmin) {
+      document.getElementById("adminUpdateForm").classList.add("visible");
+    }
+
+    let updatesMap = {};
+
+    async function loadSiteUpdates() {
+      const box = document.getElementById("updatesList");
+      box.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);">Загрузка обновлений...</div>';
+      try {
+        const res = await fetch(`${FIREBASE_URL}/posts.json`);
+        const all = (await res.json()) || {};
+        updatesMap = {};
+        Object.entries(all).forEach(([k, v]) => {
+          if (v && v.tag === "Обновление") updatesMap[k] = v;
+        });
+        renderSiteUpdates();
+      } catch (e) {
+        box.innerHTML = '<div class="card">Ошибка загрузки новостей сайта.</div>';
+      }
+    }
+
+    function renderSiteUpdates() {
+      const box = document.getElementById("updatesList");
+      const list = Object.values(updatesMap).sort((a, b) => (b.time || 0) - (a.time || 0));
+
+      if (list.length === 0) {
+        box.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);">Пока нет записей об обновлениях. Админ скоро добавит!</div>';
+        return;
+      }
+
+      box.innerHTML = list.map(u => {
+        const likedBy = u.likedBy || {};
+        return `
+          <div class="card">
+            <div class="post-header">
+              <div class="post-author">Разработчики 5 «Д» <span class="tag">Обновление</span></div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="post-date">${escapeHtml(u.date || "")}</span>
+                ${isAdmin ? `<button onclick="deleteSiteUpdate('${u.id}')" style="background:none;border:none;color:var(--danger);cursor:pointer;">🗑️</button>` : ""}
+              </div>
+            </div>
+            <div class="post-title">${escapeHtml(u.title)}</div>
+            <div class="post-body" style="white-space: pre-line;">${escapeHtml(u.body)}</div>
+            <div class="post-actions">
+              <button class="action-pill ${likedBy[deviceId] ? "liked" : ""}" onclick="toggleUpdateLike('${u.id}')">❤️ ${Object.keys(likedBy).length}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function publishSiteUpdate() {
+      if (!isAdmin) return;
+      const title = document.getElementById("updVersion").value.trim();
+      const body = document.getElementById("updBody").value.trim();
+      if (!title || !body) return alert("Заполни версию и описание!");
+
+      const id = "upd_" + Date.now();
+      const obj = {
+        id,
+        tag: "Обновление",
+        author: "Админ 5 «Д»",
+        date: new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "short" }),
+        title,
+        body,
+        likedBy: {},
+        time: Date.now()
+      };
+      updatesMap[id] = obj;
+      document.getElementById("updVersion").value = "";
+      document.getElementById("updBody").value = "";
+      renderSiteUpdates();
+
+      await fetch(`${FIREBASE_URL}/posts/${id}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(obj)
+      });
+    }
+
+    async function toggleUpdateLike(id) {
+      if (bannedDevices[deviceId]) return alert("Устройство заблокировано.");
+      const u = updatesMap[id];
+      if (!u) return;
+      if (!u.likedBy) u.likedBy = {};
+      if (u.likedBy[deviceId]) {
+        delete u.likedBy[deviceId];
+        renderSiteUpdates();
+        await fetch(`${FIREBASE_URL}/posts/${id}/likedBy/${deviceId}.json`, { method: "DELETE" });
+      } else {
+        u.likedBy[deviceId] = true;
+        renderSiteUpdates();
+        await fetch(`${FIREBASE_URL}/posts/${id}/likedBy/${deviceId}.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(true)
+        });
+      }
+    }
+
+    async function deleteSiteUpdate(id) {
+      if (!isAdmin || !confirm("Удалить запись об обновлении?")) return;
+      delete updatesMap[id];
+      renderSiteUpdates();
+      await fetch(`${FIREBASE_URL}/posts/${id}.json`, { method: "DELETE" });
+    }
+
+    loadSiteUpdates();
+  </script>
+</body>
+</html>
