@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Портал 5 «Д» — Опросы</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand" onclick="goToPage('index.html')" style="cursor:pointer;">
+      <div class="brand-badge">5Д</div>
+      <div class="brand-title">
+        <h1>Опросы 5 «Д»</h1>
+        <p>Анонимно как в МЭШ</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">☀️</button>
+      <button class="icon-btn" id="adminBtn" onclick="openAdminModal()">🔑 Админ</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="adminPollForm" class="card admin-panel">
+      <h3 style="margin-bottom: 10px;">📊 Создать анонимный опрос</h3>
+      <input id="newPollQuestion" class="input" type="text" placeholder="Вопрос для класса..." />
+      <input id="newPollOptions" class="input" type="text" placeholder="Варианты через запятую (напр.: Да, Нет, Не знаю)" />
+      <button class="btn-primary" onclick="createPoll()">Запустить голосование</button>
+    </div>
+
+    <div id="pollsList"></div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item" onclick="goToPage('index.html')"><span class="ico">🏠</span>Главная</button>
+    <button class="nav-item" onclick="goToPage('posts.html')"><span class="ico">📰</span>Посты</button>
+    <button class="nav-item active" onclick="goToPage('polls.html')"><span class="ico">📊</span>Опросы</button>
+    <button class="nav-item" onclick="goToPage('about.html')"><span class="ico">ℹ️</span>О сайте</button>
+  </nav>
+
+  <div id="sharedModals"></div>
+  <script src="cool.js"></script>
+</body>
+</html>

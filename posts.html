@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Портал 5 «Д» — Посты</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand" onclick="goToPage('index.html')" style="cursor:pointer;">
+      <div class="brand-badge">5Д</div>
+      <div class="brand-title">
+        <h1>Посты класса</h1>
+        <p>Умная лента 5 «Д»</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">☀️</button>
+      <button class="icon-btn" id="adminBtn" onclick="openAdminModal()">🔑 Админ</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <h3 style="margin-bottom: 10px;">✍️ Предложить пост в ленту</h3>
+      <input id="newPostAuthor" class="input" type="text" maxlength="25" placeholder="Твоё имя (или оставь пустым для анонима)" />
+      <input id="newPostTitle" class="input" type="text" maxlength="80" placeholder="Заголовок поста..." />
+      <select id="newPostTag">
+        <option value="Обсуждение">💬 Обсуждение</option>
+        <option value="Учёба">📚 Учёба</option>
+        <option value="Оффтоп">🎲 Оффтоп</option>
+        <option value="Важное">📌 Важное (только админам)</option>
+      </select>
+      <textarea id="newPostBody" rows="3" maxlength="600" placeholder="Текст поста (только текст)..."></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button class="btn-primary" onclick="createPost()">Опубликовать пост</button>
+        <button id="banListBtn" class="icon-btn" style="display:none;" onclick="openBanListModal()">🚫 Бан-лист (<span id="banCount">0</span>)</button>
+      </div>
+    </div>
+
+    <div id="postsList"></div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item" onclick="goToPage('index.html')"><span class="ico">🏠</span>Главная</button>
+    <button class="nav-item active" onclick="goToPage('posts.html')"><span class="ico">📰</span>Посты</button>
+    <button class="nav-item" onclick="goToPage('polls.html')"><span class="ico">📊</span>Опросы</button>
+    <button class="nav-item" onclick="goToPage('about.html')"><span class="ico">ℹ️</span>О сайте</button>
+  </nav>
+
+  <div id="sharedModals"></div>
+  <script src="cool.js"></script>
+</body>
+</html>
+

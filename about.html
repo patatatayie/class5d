@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5 «Д» — О сайте</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand" onclick="goToPage('index.html')" style="cursor:pointer;">
+      <div class="brand-badge">5Д</div>
+      <div class="brand-title">
+        <h1>О сайте и приложении</h1>
+        <p>Установка на телефон</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">☀️</button>
+      <button class="icon-btn" id="adminBtn" onclick="openAdminModal()">Вход</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <h3 style="margin-bottom: 8px;">О проекте 5 «Д»</h3>
+      <p style="font-size: 14px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">
+        Сайт нашего класса: новости, обсуждения, анонимные опросы и общая галерея.
+      </p>
+
+      <div style="background: var(--surface-2); padding: 14px; border-radius: 14px; margin-bottom: 14px;">
+        <h4 style="margin-bottom: 6px;">🤖 Для Android (APK)</h4>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+          Скачай установочный файл и разреши установку из браузера, если телефон спросит:
+        </p>
+        <button class="btn-primary" style="width:100%;" onclick="downloadApkAction()">Скачать 5D_Class.apk</button>
+      </div>
+
+      <div style="background: var(--surface-2); padding: 14px; border-radius: 14px; margin-bottom: 14px;">
+        <h4 style="margin-bottom: 6px;">🍎 Для iPhone (iOS)</h4>
+        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">
+          На Айфон сайт ставится как обычное приложение с иконкой на рабочий стол:<br />
+          1. Открой этот сайт в браузере <b>Safari</b>.<br />
+          2. Нажми кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх снизу).<br />
+          3. Выбери <b>«На экран „Домой“»</b> → <b>«Добавить»</b>.
+        </p>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:14px; font-weight:600;">Тема оформления</span>
+        <button class="icon-btn" onclick="toggleTheme()">День / Ночь</button>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item" onclick="goToPage('index.html')"><span class="ico">🏠</span>Главная</button>
+    <button class="nav-item" onclick="goToPage('posts.html')"><span class="ico">📰</span>Посты</button>
+    <button class="nav-item" onclick="goToPage('polls.html')"><span class="ico">📊</span>Опросы</button>
+    <button class="nav-item active" onclick="goToPage('about.html')"><span class="ico">ℹ️</span>О сайте</button>
+  </nav>
+
+  <div id="sharedModals"></div>
+  <script src="cool.js"></script>
+</body>
+</html>

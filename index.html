@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5 «Д» — Сайт класса</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+    <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="apkBanner" class="apk-banner">
+    <div>У тебя Android и ты из 5 «Д»? Можно скачать наше приложение.</div>
+    <div class="apk-banner-actions">
+      <button class="btn-banner btn-banner-dl" onclick="handleApkChoice('download')">Скачать APK</button>
+      <button class="btn-banner btn-banner-close" onclick="handleApkChoice('dismiss')">✕</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand" onclick="document.getElementById('erasedModal').classList.add('open')" style="cursor:pointer; user-select:none;" title="Нажми на герб">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
+        <div class="brand-badge">5Д</div>
+        <span style="font-size: 9px; color: var(--text-muted); opacity: 0.7; line-height: 1;">(тсс, тапни выше)</span>
+      </div>
+      <div class="brand-title">
+        <h1>5 «Д» класс</h1>
+        <p>Сайт нашего класса</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">☀️</button>
+      <button class="icon-btn" id="adminBtn" onclick="openAdminModal()">Вход</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2 style="margin-bottom: 6px;">Здарова, 5 «Д»</h2>
+      <p style="color: var(--text-muted); font-size: 14px;">
+        Тут наши новости, опросы и общие фотки. Выбирай раздел ниже.
+      </p>
+    </div>
+
+    <div class="hub-grid" style="margin-bottom: 14px;">
+      <div class="hub-item" onclick="goToPage('posts.html')">
+        <div class="hub-icon">📰</div>
+        <h3>Посты</h3>
+        <span>Новости и обсуждения</span>
+      </div>
+
+      <div class="hub-item" onclick="goToPage('polls.html')">
+        <div class="hub-icon">📊</div>
+        <h3>Опросы</h3>
+        <span>Голосования класса</span>
+      </div>
+
+      <div class="hub-item" onclick="goToPage('class.html')">
+        <div class="hub-icon">🏫</div>
+        <h3>О классе</h3>
+        <span>Альбом 5 «Д»</span>
+      </div>
+
+      <div class="hub-item" onclick="goToPage('photos.html')">
+        <div class="hub-icon">📸</div>
+        <h3>Наши фото</h3>
+        <span>Об 5 «Д», мемы и остальное</span>
+      </div>
+
+      <div class="hub-item" style="grid-column: span 2;" onclick="goToPage('about.html')">
+        <div class="hub-icon">ℹ️</div>
+        <h3>О сайте и APK</h3>
+        <span>Скачать версию на Android</span>
+      </div>
+    </div>
+
+    <div class="card" id="homeQuickPoll">
+      <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">Быстрый анонимный опрос</div>
+      <h3 style="margin-bottom: 12px; font-size: 16px;">Добавить ли Мишколяндию?</h3>
+      <div id="quickPollOptions">Загрузка голосования...</div>
+      <div id="quickPollFooter" style="font-size: 12px; color: var(--text-muted); margin-top: 8px;"></div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="goToPage('index.html')"><span class="ico">🏠</span>Главная</button>
+    <button class="nav-item" onclick="goToPage('posts.html')"><span class="ico">📰</span>Посты</button>
+    <button class="nav-item" onclick="goToPage('polls.html')"><span class="ico">📊</span>Опросы</button>
+    <button class="nav-item" onclick="goToPage('about.html')"><span class="ico">ℹ️</span>О сайте</button>
+  </nav>
+
+  <div id="erasedModal" class="modal-backdrop" onclick="if(event.target===this) this.classList.remove('open')">
+    <div class="modal-box" style="border-color: rgba(239, 68, 68, 0.45); padding: 18px;">
+      <img src="mishka.jpg" alt="Герб Мишколяндии" style="width: 100%; border-radius: 14px; margin-bottom: 12px; display: block;" />
+      <h3 style="color: var(--danger); margin-bottom: 6px;">Архивная запись</h3>
+      <p><b>Мишколяндия... была стерта с лица портала.</b></p>
+      <button class="btn-primary" style="width:100%; background: var(--danger);" onclick="document.getElementById('erasedModal').classList.remove('open')">Понятно</button>
+    </div>
+  </div>
+
+  <div id="sharedModals"></div>
+  <script src="cool.js"></script>
+  <script>
+    const QP_ID = "mishka_home_poll";
+    let qpData = { yes: 0, no: 0, voters: {} };
+
+    async function initQuickPoll() {
+      try {
+        const res = await fetch(`${FIREBASE_URL}/polls/${QP_ID}.json`);
+        const d = await res.json();
+        if (d) qpData = { yes: d.yes || 0, no: d.no || 0, voters: d.voters || {} };
+      } catch (e) {}
+      renderQuickPoll();
+    }
+
+    function renderQuickPoll() {
+      const box = document.getElementById("quickPollOptions");
+      const footer = document.getElementById("quickPollFooter");
+      const total = qpData.yes + qpData.no;
+      const myVote = qpData.voters ? qpData.voters[deviceId] : undefined;
+      const voted = myVote !== undefined;
+
+      const yesPct = total > 0 ? Math.round((qpData.yes / total) * 100) : 0;
+      const noPct = total > 0 ? Math.round((qpData.no / total) * 100) : 0;
+
+      box.innerHTML = `
+        <div onclick="voteQuickPoll('yes')" style="position:relative; background:var(--surface-2); border:1px solid ${myVote==='yes' ? 'var(--accent)' : 'var(--border)'}; border-radius:12px; padding:11px 14px; margin-bottom:8px; cursor:pointer; overflow:hidden;">
+          <div style="position:absolute; left:0; top:0; bottom:0; background:var(--accent-soft); width:${voted ? yesPct : 0}%; transition:width 0.35s;"></div>
+          <div style="position:relative; z-index:1; display:flex; justify-content:space-between; font-size:14px; font-weight:${myVote==='yes' ? '600' : '400'};">
+            <span>Да</span>
+            <span>${voted ? yesPct + "%" : ""}</span>
+          </div>
+        </div>
+        <div onclick="voteQuickPoll('no')" style="position:relative; background:var(--surface-2); border:1px solid ${myVote==='no' ? 'var(--accent)' : 'var(--border)'}; border-radius:12px; padding:11px 14px; cursor:pointer; overflow:hidden;">
+          <div style="position:absolute; left:0; top:0; bottom:0; background:var(--accent-soft); width:${voted ? noPct : 0}%; transition:width 0.35s;"></div>
+          <div style="position:relative; z-index:1; display:flex; justify-content:space-between; font-size:14px; font-weight:${myVote==='no' ? '600' : '400'};">
+            <span>Нет</span>
+            <span>${voted ? noPct + "%" : ""}</span>
+          </div>
+        </div>
+      `;
+      footer.textContent = `Проголосовало: ${total} ${voted ? "• Голос учтён" : "• Нажми, чтобы выбрать"}`;
+    }
+
+    async function voteQuickPoll(choice) {
+      if (bannedDevices[deviceId]) return alert("Устройство заблокировано.");
+      if (!qpData.voters) qpData.voters = {};
+      if (qpData.voters[deviceId]) return;
+
+      qpData[choice] = (qpData[choice] || 0) + 1;
+      qpData.voters[deviceId] = choice;
+      renderQuickPoll();
+
+      await fetch(`${FIREBASE_URL}/polls/${QP_ID}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(qpData)
+      });
+    }
+
+    initQuickPoll();
+  </script>
+</body>
+</html>

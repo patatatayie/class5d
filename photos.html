@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5 «Д» — Наши фото</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand" onclick="goToPage('index.html')" style="cursor:pointer;">
+      <div class="brand-badge">5Д</div>
+      <div class="brand-title">
+        <h1>Наши фото</h1>
+        <p>Галерея 5 «Д»</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">☀️</button>
+      <button class="icon-btn" id="adminBtn" onclick="openAdminModal()">Вход</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <h3 style="margin-bottom: 6px;">Загрузить фото</h3>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">
+        Снимок автоматически попадёт в нужный раздел после загрузки.
+      </p>
+      <input id="userPhotoAuthor" class="input" type="text" maxlength="25" placeholder="Твоё имя (или оставь пустым)" />
+      <input id="userPhotoCaption" class="input" type="text" maxlength="100" placeholder="Описание (например: Выиграл борьбу)" />
+      <input id="userPhotoFile" class="input" type="file" accept="image/*" />
+      <button id="userUploadBtn" class="btn-primary" onclick="uploadUserPhotoWithAI()">Опубликовать</button>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <button id="tab-5d" class="btn-primary" style="flex:1;" onclick="switchPhotoTab('5d')">Об 5 «Д»</button>
+      <button id="tab-memes" class="icon-btn" style="flex:1; justify-content:center;" onclick="switchPhotoTab('memes')">Мемы</button>
+      <button id="tab-other" class="icon-btn" style="flex:1; justify-content:center;" onclick="switchPhotoTab('other')">Неважное</button>
+    </div>
+
+    <div id="userPhotosList"></div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item" onclick="goToPage('index.html')"><span class="ico">🏠</span>Главная</button>
+    <button class="nav-item" onclick="goToPage('posts.html')"><span class="ico">📰</span>Посты</button>
+    <button class="nav-item" onclick="goToPage('polls.html')"><span class="ico">📊</span>Опросы</button>
+    <button class="nav-item" onclick="goToPage('about.html')"><span class="ico">ℹ️</span>О сайте</button>
+  </nav>
+
+  <div id="sharedModals"></div>
+  <script src="cool.js"></script>
+  <script src="photos_ai.js"></script>
+</body>
+</html>
